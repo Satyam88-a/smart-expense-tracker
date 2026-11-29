@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Reports | Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="mb-4">
+        <h2 class="fw-bold mb-1">Financial Reports</h2>
+        <p class="text-muted mb-0">Understand your spending patterns</p>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Monthly Income vs Expenses</h5>
+                    <canvas id="monthlyChart"></canvas>
+                    <script type="application/json" id="monthlyData">
+                        {{ monthly|tojson }}
+                    </script>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Expenses by Category</h5>
+                    <canvas id="categoryChart"></canvas>
+                    <script type="application/json" id="categoryData">
+                        {{ categories|tojson }}
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <h5 class="fw-bold mb-3">Monthly Summary</h5>
+
+            {% if monthly %}
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th class="text-end">Income</th>
+                            <th class="text-end">Expenses</th>
+                            <th class="text-end">Savings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in monthly %}
+                        <tr>
+                            <td>{{ item.month }}</td>
+                            <td class="text-end text-success">
+                                ₹{{ "%.2f"|format(item.income) }}
+                            </td>
+                            <td class="text-end text-danger">
+                                ₹{{ "%.2f"|format(item.expense) }}
+                            </td>
+                            <td class="text-end fw-semibold">
+                                ₹{{ "%.2f"|format(item.income - item.expense) }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">No report data available yet. Add transactions to see your reports.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
