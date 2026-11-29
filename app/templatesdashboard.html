@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Smart Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+            <h2 class="fw-bold mb-1">Dashboard</h2>
+            <p class="text-muted mb-0">Your personal finance overview</p>
+        </div>
+        <a href="{{ url_for('main.transactions') }}" class="btn btn-primary">
+            + Add Transaction
+        </a>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card summary-card income-card h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Income</p>
+                    <h3 class="fw-bold text-success">
+                        ₹{{ "%.2f"|format(summary.income) }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card summary-card expense-card h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Total Expenses</p>
+                    <h3 class="fw-bold text-danger">
+                        ₹{{ "%.2f"|format(summary.expense) }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card summary-card balance-card h-100">
+                <div class="card-body">
+                    <p class="text-muted mb-1">Current Balance</p>
+                    <h3 class="fw-bold">
+                        ₹{{ "%.2f"|format(summary.income - summary.expense) }}
+                    </h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-lg-7">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Monthly Overview</h5>
+                    <canvas id="monthlyChart"></canvas>
+                    <script type="application/json" id="monthlyData">
+                        {{ monthly|tojson }}
+                    </script>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card h-100">
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">Expense Categories</h5>
+                    <canvas id="categoryChart"></canvas>
+                    <script type="application/json" id="categoryData">
+                        {{ categories|tojson }}
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="fw-bold mb-0">Recent Transactions</h5>
+                <a href="{{ url_for('main.transactions') }}" class="btn btn-sm btn-outline-primary">
+                    View All
+                </a>
+            </div>
+
+            {% if recent %}
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Type</th>
+                            <th class="text-end">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for transaction in recent %}
+                        <tr>
+                            <td>{{ transaction.date }}</td>
+                            <td>{{ transaction.title }}</td>
+                            <td>{{ transaction.category }}</td>
+                            <td>
+                                {% if transaction.type == 'income' %}
+                                <span class="badge bg-success">Income</span>
+                                {% else %}
+                                <span class="badge bg-danger">Expense</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end fw-semibold">
+                                ₹{{ "%.2f"|format(transaction.amount) }}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="text-muted mb-0">No transactions yet. Add your first transaction!</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
